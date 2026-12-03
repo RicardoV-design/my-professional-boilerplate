@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthService } from '../services/authService';
-import { UnauthorizedError } from '../utils/errors';
+import { UserRole } from '../entities/User';
+import { UnauthorizedError, ForbiddenError } from '../utils/errors';
 import { createLogger } from '../utils/logger';
 
 const logger = createLogger('AuthMiddleware');
@@ -12,6 +13,7 @@ declare global {
            user?: {
                userId: number;
                email: string;
+               role: UserRole;
            };
        }
    }
@@ -45,18 +47,21 @@ export const authMiddleware = async (
        }
 
        // 4. Verify token
-       const decoded = await AuthService.verifyToken(token);
+       const user = await AuthService.getUserFromToken(token);
 
        // 5. Attach user data to request
-       req.user = decoded;
+       req.user = {
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+       };
 
-
-       logger.debug('Token validated', { userId: decoded.userId });
+       logger.debug('Token validated', { userId: user.id, role: user.role });
 
        // 6. Continue to next middleware/route
        next();
    } catch (error) {
-       if (error instanceof UnauthorizedError) {
+       if (error instanceof UnauthorizedError || error instanceof ForbiddenError) {
            logger.warn('Authentication failed', {
                path: req.path,
                error: error.message,
@@ -67,4 +72,22 @@ export const authMiddleware = async (
            next(new UnauthorizedError('Authentication failed'));
        }
    }
+};
+
+// Admin authorization middleware (use after authMiddleware)
+export const requireAdmin = (
+   req: Request,
+   res: Response,
+   next: NextFunction
+) => {
+   if (!req.user || req.user.role !== 'Admin') {
+       logger.warn('Admin access denied', {
+           path: req.path,
+           userId: req.user?.userId,
+           role: req.user?.role,
+       });
+       return next(new ForbiddenError('Admin privileges required'));
+   }
+
+   next();
 };

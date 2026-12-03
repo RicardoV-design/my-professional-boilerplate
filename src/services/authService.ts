@@ -1,8 +1,8 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import { AppDataSource } from '../config/data-source';
-import { User } from '../entities/User';
-import { UnauthorizedError } from '../utils/errors';
+import { User, UserRole } from '../entities/User';
+import { UnauthorizedError, ForbiddenError } from '../utils/errors';
 import { config } from '../config/env';
 import { createLogger } from '../utils/logger';
 
@@ -17,6 +17,7 @@ interface LoginInput {
 interface TokenPayload {
    userId: number;
    email: string;
+   role: UserRole;
 }
 
 interface AuthResponse {
@@ -25,6 +26,11 @@ interface AuthResponse {
        id: number;
        email: string;
        name: string;
+       role: UserRole;
+       age: number | null;
+       isVerified: boolean;
+       isActive: boolean;
+       createdAt: Date;
    };
 }
 
@@ -41,8 +47,11 @@ export class AuthService {
             email: true,
             name: true, 
             password: true, 
+            role: true,
+            age: true,
             isActive: true,
-            isVerified: true
+            isVerified: true,
+            createdAt: true
            }
        });
 
@@ -50,20 +59,19 @@ export class AuthService {
            logger.warn('Login attempt with non-existent email', { email });
            throw new UnauthorizedError('Invalid email or password');
        }
-       // Check if email is verified
+       // 2. Check if email is verified
         if (!user.isVerified) {
         logger.warn('Login attempt for unverified account', { email });
         throw new UnauthorizedError('Please verify your email address before logging in. Check your inbox for the verification link.');
         }
 
-
-       // 2. Check if user is active
+        // 3. Blocking disabled accounts
        if (!user.isActive) {
-           logger.warn('Login attempt for inactive account', { email });
-           throw new UnauthorizedError('Account is deactivated');
-       }
+       logger.warn('Login attempt for inactive account', { email });
+       throw new ForbiddenError('Your account has been disabled by an administrator.');
+        }
 
-       // 3. Compare passwords with bcrypt
+       // 4. Compare passwords with bcrypt
        const isPasswordValid = await bcrypt.compare(password, user.password);
 
        if (!isPasswordValid) {
@@ -71,25 +79,31 @@ export class AuthService {
            throw new UnauthorizedError('Invalid email or password');
        }
 
-       // 4. Generate JWT token
+       // 5. Generate JWT token (includes role)
        const tokenPayload: TokenPayload = {
            userId: user.id,
            email: user.email,
+           role: user.role,
        };
 
        const token = jwt.sign(tokenPayload, config.jwt.secret, {
            expiresIn: config.jwt.expiresIn,
        });
 
-       logger.info('User logged in successfully', { userId: user.id, email });
+       logger.info('User logged in successfully', { userId: user.id, email, role: user.role });
 
-       // 5. Return token and user data (without password)
+       // 6. Return token and user data (without password)
        return {
            token,
            user: {
                id: user.id,
                email: user.email,
                name: user.name,
+               role: user.role,
+               age: user.age,
+               isVerified: user.isVerified,
+               isActive: user.isActive,
+               createdAt: user.createdAt,
            },
        };
    }
@@ -120,6 +134,9 @@ export class AuthService {
             id: true,
             email: true,
             name: true, 
+            role: true,
+            age: true,
+            isVerified: true,
             isActive: true,
             createdAt: true
            }
@@ -130,7 +147,7 @@ export class AuthService {
        }
 
        if (!user.isActive) {
-           throw new UnauthorizedError('Account is deactivated');
+           throw new ForbiddenError('Your account has been disabled by an administrator.');
        }
 
        return user;

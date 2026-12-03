@@ -1,9 +1,9 @@
 import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import { AppDataSource } from '../config/data-source';
-import { User } from '../entities/User';
+import { User, UserRole } from '../entities/User';
 import { EmailService } from './emailService';
-import { BadRequestError, NotFoundError, ConflictError } from '../utils/errors';
+import { BadRequestError, ConflictError } from '../utils/errors';
 import { createLogger } from '../utils/logger';
 
 const logger = createLogger('VerificationService');
@@ -30,16 +30,22 @@ export class VerificationService {
        // 2. Hash password
        const hashedPassword = await bcrypt.hash(password, 10);
 
-       // 3. Generate verification token
+       // 3. Determine role (first user ever registered becomes Admin)
+       const userCount = await userRepository.count();
+       const assignedRole: UserRole = userCount === 0 ? 'Admin' : 'User';
+
+       // 4. Generate verification token
        const verificationToken = crypto.randomBytes(32).toString('hex');
        const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-       // 4. Create user (unverified)
+       // 5. Create user (unverified)
        const user = userRepository.create({
            name,
            email,
            password: hashedPassword,
-           age,
+           age: input.age ?? null,
+           role: assignedRole,
+           isActive: true,
            isVerified: false,
            verificationToken,
            verificationTokenExpiry,
@@ -47,7 +53,7 @@ export class VerificationService {
 
        await userRepository.save(user);
 
-       // 5. Send verification email
+       // 6. Send verification email
        try {
            await EmailService.sendVerificationEmail(email, verificationToken);
            logger.info('Verification email sent', { email, userId: user.id });
@@ -59,6 +65,7 @@ export class VerificationService {
        return {
            message: 'Registration successful. Please check your email to verify your account.',
            userId: user.id,
+           role: user.role,
        };
    }
 

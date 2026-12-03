@@ -34,7 +34,36 @@ export const createUserSchema = Joi.object({
         .integer()
         .min(13)
         .max(120)
+        .allow(null)
         .optional(),
+});
+
+export const adminCreateUserSchema = createUserSchema.keys({
+    role: Joi.string()
+        .valid('Admin', 'User')
+        .default('User')
+        .messages({
+            'any.only': 'Role must be either Admin or User',
+        }),
+});
+
+export const updateUserRoleSchema = Joi.object({
+    role: Joi.string()
+        .valid('Admin', 'User')
+        .required()
+        .messages({
+            'any.only': 'Role must be either Admin or User',
+            'any.required': 'Role is required',
+        }),
+});
+
+export const updateUserStatusSchema = Joi.object({
+    isActive: Joi.boolean()
+        .required()
+        .messages({
+            'boolean.base': 'isActive must be a boolean',
+            'any.required': 'isActive is required',
+        }),
 });
 
 export const updateUserSchema = Joi.object({

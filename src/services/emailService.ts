@@ -8,7 +8,7 @@ const logger = createLogger('EmailService');
 // Create reusable transporter
 const transporter = nodemailer.createTransport({
    host: config.email.host,
-   port: config.email.port,
+   port: (config.email.port) || 587,
    secure: config.email.port === 465,
    auth: {
        user: config.email.user,
@@ -36,8 +36,9 @@ export class EmailService {
                    .button {
                        display: inline-block;
                        padding: 12px 24px;
-                       background-color: #007bff;
-                       color: white;
+                       background-color: #a0212a;
+                       color: #ffffff !important;
+                       font-weight: bold;
                        text-decoration: none;
                        border-radius: 5px;
                        margin: 20px 0;
@@ -50,7 +51,7 @@ export class EmailService {
                    <h2>Welcome to Our App!</h2>
                    <p>Thank you for registering. Please verify your email address by clicking the button below:</p>
                   
-                   <a href="${verificationLink}" class="button">Verify Email Address</a>
+                   <a href="${verificationLink}" class="button" style="display: inline-block; padding: 12px 24px; background-color: #a0212a; color: #ffffff;font-weight: bold; text-decoration: none; border-radius: 5px; margin: 20px 0;">Verify Email Address</a>
                   
                    <p>Or copy and paste this link into your browser:</p>
                    <p style="word-break: break-all; font-size: 12px;">${verificationLink}</p>
@@ -88,8 +89,9 @@ export class EmailService {
                    .button {
                        display: inline-block;
                        padding: 12px 24px;
-                       background-color: #dc3545;
-                       color: white;
+                       background-color: #a0212a;
+                       color: #ffffff !important;
+                       font-weight: bold;
                        text-decoration: none;
                        border-radius: 5px;
                        margin: 20px 0;
@@ -108,7 +110,7 @@ export class EmailService {
                    <h2>Password Reset Request</h2>
                    <p>We received a request to reset your password. Click the button below to create a new password:</p>
                   
-                   <a href="${resetLink}" class="button">Reset Password</a>
+                   <a href="${resetLink}" class="button" style="display: inline-block; padding: 12px 24px; background-color: #a0212a; color: #ffffff;font-weight: bold; text-decoration: none; border-radius: 5px; margin: 20px 0;">Reset Password</a>
                   
                    <p>Or copy and paste this link into your browser:</p>
                    <p style="word-break: break-all; font-size: 12px;">${resetLink}</p>
@@ -155,13 +157,6 @@ export class EmailService {
                messageId: info.messageId,
            });
 
-           // For Ethereal, log the preview URL
-           if (config.email.host === 'smtp.ethereal.email') {
-               const previewUrl = nodemailer.getTestMessageUrl(info);
-               logger.info('📧 Ethereal preview URL', { previewUrl });
-           }
-
-           return info;
        } catch (error) {
            logger.error('Failed to send email', {
                to: options.to,

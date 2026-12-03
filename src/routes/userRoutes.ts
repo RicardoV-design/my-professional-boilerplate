@@ -2,21 +2,26 @@ import { Router } from 'express';
 import { UserController } from '../controllers/userController';
 import { validate } from '../middleware/validate';
 import { 
-    createUserSchema, 
     updateUserSchema, 
     idParamSchema,
-    paginationQuerySchema 
 } from '../dto/user.dto';
 import { asyncHandler } from '../utils/asyncHandler';
-import { authMiddleware } from '../middleware/auth';
+import { authMiddleware, requireAdmin } from '../middleware/auth';
 
 export const userRoutes = Router();
 
-userRoutes.get('/', authMiddleware, validate(paginationQuerySchema, 'query'), asyncHandler(UserController.getAll));
+// Protect all User Management routes (must be logged in + Admin)
+userRoutes.use(authMiddleware, requireAdmin);
 
-userRoutes.get('/:id', authMiddleware, validate(idParamSchema, 'params'), asyncHandler(UserController.getById));
+userRoutes.get('/', asyncHandler(UserController.getAll));
 
-userRoutes.post('/', validate(createUserSchema), asyncHandler(UserController.create));
+userRoutes.get('/:id', validate(idParamSchema, 'params'), asyncHandler(UserController.getById));
+
+userRoutes.post('/', asyncHandler(UserController.createByAdmin));
+
+userRoutes.patch('/:id/role', validate(idParamSchema, 'params'), asyncHandler(UserController.updateRole));
+
+userRoutes.patch('/:id/status', validate(idParamSchema, 'params'), asyncHandler(UserController.updateStatus));
 
 userRoutes.put('/:id', validate(idParamSchema, 'params'), validate(updateUserSchema), asyncHandler(UserController.update));
 

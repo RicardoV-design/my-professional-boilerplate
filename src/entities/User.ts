@@ -3,9 +3,13 @@ import {
     PrimaryGeneratedColumn, 
     Column, 
     CreateDateColumn, 
-    UpdateDateColumn, 
+    UpdateDateColumn,
+    OneToMany, 
     Index
 } from 'typeorm';
+import { Task } from './Task';
+
+export type UserRole = 'Admin' | 'User';
 
 @Entity('users')
 @Index(['verificationToken'], { unique: true })
@@ -22,6 +26,9 @@ export class User {
 
     @Column({ length: 255, select: false })
     password!: string;
+
+    @Column({ length: 20, default: 'User' })
+    role!: UserRole;
 
     @Column({ default: true })
     isActive!: boolean;
@@ -46,7 +53,11 @@ export class User {
     resetPasswordExpiry!: Date | null;
 
     @Column({ type: 'int', nullable: true })
-    age!: number;
+    age!: number | null;
+
+    // === RELATIONS ===
+    @OneToMany(() => Task, (task) => task.assignee)
+    tasks!: Task[];
 
     @CreateDateColumn()
     createdAt!: Date;

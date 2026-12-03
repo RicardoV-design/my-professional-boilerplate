@@ -13,11 +13,23 @@ const envSchema = Joi.object({
     DB_USERNAME: Joi.string().required(),
     DB_PASSWORD: Joi.string().required(),
     DB_DATABASE: Joi.string().required(),
-    FRONTEND_URL: Joi.string().uri().default('http://localhost:4200'),
+    DB_SSL: Joi.boolean().default(false),
+    FRONTEND_URL: Joi.string().uri().required(),
 
     // Add JWT configuration
-   JWT_SECRET: Joi.string().min(32).required(),
-   JWT_EXPIRES_IN: Joi.string().default('24h'),
+    JWT_SECRET: Joi.string().min(32).required(),
+    JWT_EXPIRES_IN: Joi.string().default('24h'),
+
+    // Add Gemini AI configuration
+    GEMINI_API_KEY: Joi.string().allow('').default(''),
+    GEMINI_MODEL: Joi.string().default('gemini-3.5-flash-lite'),
+
+    // Email - production SMTP service
+    SMTP_HOST: Joi.string().default('smtp-relay.brevo.com'),
+    SMTP_PORT: Joi.number().default(587),
+    SMTP_USER: Joi.string().required(),
+    SMTP_PASS: Joi.string().required(),
+    EMAIL_FROM: Joi.string().email().required(),
 
 }).unknown();
 
@@ -41,6 +53,7 @@ export const config = {
         username: env.DB_USERNAME,
         password: env.DB_PASSWORD,
         database: env.DB_DATABASE,
+        ssl: env.DB_SSL,
     },
     frontendUrl: env.FRONTEND_URL,
 
@@ -56,6 +69,11 @@ export const config = {
        user: env.SMTP_USER,
        pass: env.SMTP_PASS,
        from: env.EMAIL_FROM,
+   },
+
+   gemini: {
+       apiKey: env.GEMINI_API_KEY,
+       model: env.GEMINI_MODEL,
    },
 
 };

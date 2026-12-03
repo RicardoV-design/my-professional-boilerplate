@@ -9,7 +9,14 @@ export const loginSchema = Joi.object({
            'any.required': 'Email is required',
        }),
 
-   password: Joi.string()
+    age: Joi.number()
+        .integer()
+        .min(1)
+        .max(120)
+        .optional()
+        .allow(null),
+
+    password: Joi.string()
        .min(8)
        .max(50)
        .required()
