@@ -22,7 +22,7 @@ const envSchema = Joi.object({
 
     // Add Gemini AI configuration
     GEMINI_API_KEY: Joi.string().allow('').default(''),
-    GEMINI_MODEL: Joi.string().default('gemini-2.5-flash'),
+    GEMINI_MODEL: Joi.string().default('gemini-3.5-flash-lite'),
 
     // Email - production SMTP service
     SMTP_HOST: Joi.string().default('smtp-relay.brevo.com'),

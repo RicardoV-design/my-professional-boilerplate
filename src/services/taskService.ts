@@ -175,7 +175,8 @@ export class TaskService {
         logger.info('Task state updated', { taskId: updated.id, isDisabled });
         return formatTask(updated);
     }
-// Summarize tasks with Google AI (Admin: all tasks; User: own active tasks)
+
+    // Summarize tasks with Google AI (Admin: all tasks; User: own active tasks)
     static async summarizeTasks(currentUser: {
         userId: number;
         role: UserRole;
@@ -189,7 +190,7 @@ export class TaskService {
         });
 
         const generatedAt = new Date().toISOString();
-        const model = config.gemini.model;
+        const model = config.gemini.model.trim();
 
         if (tasks.length === 0) {
             return {
@@ -204,11 +205,12 @@ export class TaskService {
             };
         }
 
-        if (!config.gemini.apiKey) {
+        const apiKey = config.gemini.apiKey?.trim();
+        if (!apiKey) {
             throw new InternalError('GEMINI_API_KEY is not configured on the server.');
         }
 
-        const ai = new GoogleGenAI({ apiKey: config.gemini.apiKey });
+        const ai = new GoogleGenAI({ apiKey });
 
         const taskLines = tasks.map((t) => ({
             id: t.id,
@@ -236,33 +238,20 @@ export class TaskService {
                 config: {
                     temperature: 0.3,
                     systemInstruction:
-                        'You are a concise task management assistant. Keep overview to 2-3 sentences. List the most urgent or high-priority pending tasks with due dates in priorityFocus (max 4 items). Provide 3-4 concrete, actionable steps in nextStepIdeas.',
+                        'You are a concise task management assistant. Return ONLY valid JSON with keys: "overview" (string, 2-3 sentences), "priorityFocus" (array of up to 4 strings listing the most urgent or high-priority pending tasks with due dates), and "nextStepIdeas" (array of 3-4 concrete, actionable step strings).',
                     responseMimeType: 'application/json',
-                    responseJsonSchema: {
-                        type: 'object',
-                        properties: {
-                            overview: { type: 'string' },
-                            priorityFocus: {
-                                type: 'array',
-                                items: { type: 'string' },
-                            },
-                            nextStepIdeas: {
-                                type: 'array',
-                                items: { type: 'string' },
-                            },
-                        },
-                        required: ['overview', 'priorityFocus', 'nextStepIdeas'],
-                    },
                 },
             });
             rawText = response.text?.trim();
         } catch (error) {
+            const detail = error instanceof Error ? error.message : String(error);
+            console.error('Gemini task summary failed:', error);
             logger.error('Gemini task summary failed', {
                 userId: currentUser.userId,
                 model,
-                error,
+                detail,
             });
-            throw new InternalError('Failed to generate AI task summary');
+            throw new InternalError(`Failed to generate AI task summary: ${detail}`);
         }
 
         if (!rawText) {
