@@ -78,4 +78,4 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 - Database hosted on Hostinger cloud MySQL server
 - Email service: Brevo
 
-Adding this line for testing
+Adding this line for testing1
