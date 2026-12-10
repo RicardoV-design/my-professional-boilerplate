@@ -17,6 +17,8 @@ export const AppDataSource = new DataSource({
     migrations: [path.join(__dirname, '../migrations/*.{ts,js}')],
     logging: config.isDev ? ['error', 'warn', 'info'] : ['error'],
     extra: {
-        connectionLimit: config.isProd ? 20 : 5,
+        connectionLimit: 5,
+        connectTimeout: 20000,
+        enableKeepAlive: true,
     },
 });

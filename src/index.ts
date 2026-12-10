@@ -45,9 +45,10 @@ const startServer = async () => {
             logger.info('✅ Migrations executed');
         }
         
-        const server = app.listen(config.port, () => {
+        const server = app.listen(Number(config.port), '0.0.0.0', () => {
             logger.info(`🚀 Server running on port ${config.port}`);
-            logger.info(`📝 Environment: config.env`);logger.info(`🔗Healthcheck:http://localhost:{config.port}/health`);
+            logger.info(`📝 Environment: config.env`);
+            logger.info(`🔗Healthcheck:http://localhost:{config.port}/health`);
         });
         
         const gracefulShutdown = async (signal: string) => {
@@ -71,6 +72,7 @@ const startServer = async () => {
         process.on('SIGINT', () => gracefulShutdown('SIGINT'));
         
     } catch (error) {
+        console.error('❌ Failed to start server:', error);
         logger.error('❌ Failed to start server:', error);
         process.exit(1);
     }
