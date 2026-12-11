@@ -13,13 +13,14 @@ interface RegisterInput {
    name: string;
    email: string;
    password: string;
-   age?: number;
+   age?: number | null; // add phone after
+
 }
 
 export class VerificationService {
    // Register new user and send verification email
    static async register(input: RegisterInput) {
-       const { name, email, password, age } = input;
+       const { name, email, password, age } = input; // add phone if ever
 
        // 1. Check if email already exists
        const existing = await userRepository.findOne({ where: { email } });
@@ -44,6 +45,7 @@ export class VerificationService {
            email,
            password: hashedPassword,
            age: input.age ?? null,
+           company: null,
            role: assignedRole,
            isActive: true,
            isVerified: false,

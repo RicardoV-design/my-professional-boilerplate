@@ -26,6 +26,7 @@ interface AuthResponse {
        id: number;
        email: string;
        name: string;
+       company: string | null;
        role: UserRole;
        age: number | null;
        isVerified: boolean;
@@ -46,6 +47,7 @@ export class AuthService {
             id: true,
             email: true,
             name: true, 
+            company: true,
             password: true, 
             role: true,
             age: true,
@@ -99,6 +101,7 @@ export class AuthService {
                id: user.id,
                email: user.email,
                name: user.name,
+               company: user.company,
                role: user.role,
                age: user.age,
                isVerified: user.isVerified,
@@ -134,6 +137,7 @@ export class AuthService {
             id: true,
             email: true,
             name: true, 
+            company: true,
             role: true,
             age: true,
             isVerified: true,

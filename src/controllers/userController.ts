@@ -48,7 +48,7 @@ export class UserController {
 
 // POST /api/users (Admin User Management: Add User)
     static async createByAdmin(req: Request, res: Response) {
-        const { name, email, password, role, age } = req.body;
+        const { name, email, password, role, age, company } = req.body;
 
         if (!name || typeof name !== 'string' || name.trim().length < 2) {
             throw new BadRequestError('Name is required (at least 2 characters)');
@@ -71,6 +71,7 @@ export class UserController {
             name,
             email,
             password,
+            company,
             role: assignedRole,
             age: parsedAge,
         });

@@ -36,6 +36,15 @@ export const createUserSchema = Joi.object({
         .max(120)
         .allow(null)
         .optional(),
+    
+    company: Joi.string()
+        .trim()
+        .max(100)
+        .allow('', null)
+        .optional()
+        .messages({ 
+            'string-max': 'Company must not exceed 20 characters',
+        }),
 });
 
 export const adminCreateUserSchema = createUserSchema.keys({
@@ -70,6 +79,7 @@ export const updateUserSchema = Joi.object({
     name: Joi.string().min(2).max(100),
     email: Joi.string().email({ tlds: { allow: false } }),
     age: Joi.number().integer().min(13).max(120),
+    company: Joi.string().trim().max(100).allow('', null),
     isActive: Joi.boolean(),
 }).min(1);
 

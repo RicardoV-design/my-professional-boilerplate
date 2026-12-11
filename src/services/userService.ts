@@ -18,6 +18,7 @@ const safeUserSelect = {
     id: true,
     name: true,
     email: true,
+    company: true,
     role: true,
     isActive: true,
     isVerified: true,
@@ -65,6 +66,7 @@ export class UserService {
         email: string; 
         password: string; 
         age?: number | null;
+        company?: string | null;
     }): Promise<User> {
         const email = data.email.trim();
         const existing = await userRepository.findOne({ 
@@ -85,6 +87,7 @@ export class UserService {
             email,
             password: hashedPassword,
             age: data.age ?? null,
+            company: data.company?.trim() || null,
             role: assignedRole,
             isActive: true,
             isVerified: false,
@@ -104,6 +107,7 @@ export class UserService {
         password: string;
         role: UserRole;
         age?: number | null;
+        company?: string | null;
     }): Promise<User> {
         const email = data.email.trim();
         const existing = await userRepository.findOne({ where: { email } });
@@ -120,6 +124,7 @@ export class UserService {
             password: hashedPassword,
             role: data.role,
             age: data.age ?? null,
+            company: data.company?.trim() || null,
             isActive: true,
             isVerified: true, // Auto-verified when added by Admin
         });

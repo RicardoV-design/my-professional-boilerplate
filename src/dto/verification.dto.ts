@@ -34,7 +34,19 @@ export const registerSchema = Joi.object({
        .integer()
        .min(13)
        .max(120)
+       .allow(null)
        .optional(),
+
+   company: Joi.string()
+        .trim()
+        .min(7)
+        .max(100)
+        .allow('', null)
+        .optional()
+        .messages({ 
+            'string.min': 'Company name must be at least 7 characters',
+            'string-max': 'Company must not exceed 20 characters',
+           }),
 });
 
 export const emailSchema = Joi.object({
